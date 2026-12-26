@@ -1,0 +1,183 @@
+Week 7 · Your Law and Its Answer Sheet
+The Evolution of Machine Learning and AI · SETU
+
+This notebook turns a law of science into something a computer can use, and makes its answer sheet: the right answer, worked out another way, that you will test your model against in the coming weeks.
+
+How to use this notebook (read this first)
+Each grey box is a cell. To run a cell, click inside it and press Shift + Enter (or click the ▶ button at its left).
+Run the cells in order, from top to bottom.
+You only type in cells marked ✏️ YOUR TURN. Everything else, you just run.
+Text after a # is a note for you. The computer ignores it.
+If something goes wrong, click Runtime → Restart session, then run the cells again from the top.
+Part	What it does	Who runs it
+Step 0	Loads the tools	everyone
+Part 1	The class example: a sourdough starter	everyone (just run it)
+Part 2	Your law, if one thing changes over time	most of you
+Part 3	Your law, if two or three things change each other	only if this is your law's shape
+Part 4	Your law, if it changes over time and along a line	only if this is your law's shape
+Not sure which part is yours? Look at question 18 on your idea form: small → Part 2, medium → Part 3, large → Part 4.
+
+Step 0 · Load the tools (run once)
+
+[ ]
+# Step 0: load the tools. Just run this cell. You do not need to change anything.
+import numpy as np                      # numbers and lists of numbers
+import matplotlib.pyplot as plt         # drawing graphs
+from scipy.integrate import solve_ivp   # the "solver": works out the answer in many small steps
+print("Ready. Now run the next cell.")
+Ready. Now run the next cell.
+Part 1 · The class example: a sourdough starter rising in a jar
+The law in words: the starter rises fast at first, then slows down as it gets near the top of the jar.
+
+The law as a sentence: how fast it rises = r × height × (1 − height ÷ top of jar)
+
+This is the class example. It is not one of the project ideas. Run the next two cells and look at the graph.
+
+
+[ ]
+# ---------- THE project: a sourdough starter ----------
+# -predict the time to reach your target temperature for a barista timing when to serve a coffee at the right temperature?
+# temp_range: 65°C – 77°C
+# cup height paper cup:
+# Cooling constant: k=0.05min−1
+# initial brewing temperature: 90degress
+# cafe temro =12 degreees
+# ideal serviving temp =65 degrees
+
+T_brewtemp = 90
+T_cafetemp = 12
+k = 0.05
+Target_coffee=65
+
+# colling law
+
+
+def rate(t, T):                       # how fast the height changes, at time t
+    return  -k*(T - T_cafetemp)        # <- THE LAW, as one line of code
+
+def exact(t):
+    return T_cafetemp + (T_brewtemp - T_cafetemp) * np.exp(-k * t)
+
+
+print("Class example loaded. Now run the next cell to make its answer sheet.")
+Class example loaded. Now run the next cell to make its answer sheet.
+
+[ ]
+# Make the answer sheet twice: with the exact formula and with the solver. They should agree.
+t_end = -np.log((Target_coffee - T_cafetemp)/(T_brewtemp - T_cafetemp)) / k
+
+t = np.linspace(0, t_end, 200)                           # 200 moments between 0 and 16 hours
+
+sol = solve_ivp(rate, (0, t_end), [T_brewtemp], t_eval=t, rtol=1e-8, atol=1e-10)   # the solver, step by step
+
+plt.figure(figsize=(8, 4))
+plt.plot(t, exact(t), linewidth=6, alpha=0.35, label="exact formula")
+plt.plot(sol.t, sol.y[0], "--", linewidth=2, label="solver")
+plt.xlabel("time/mins)"); plt.ylabel("Temp of coffee")
+plt.title("Answer sheet: third law: Sir Issac New law of cooling appleid"); plt.legend(); plt.grid(alpha=0.3)
+plt.show()
+
+print("Biggest difference between formula and solver:", round(float(np.max(np.abs(exact(t) - sol.y[0]))), 6), "cm")
+
+# Week 5's homework check: put the answer back into the law. The leftover should be (almost) zero.
+slope = np.gradient(exact(t), t)                 # how fast the exact answer is changing
+leftover = slope - rate(t, exact(t))             # the law says this should be zero
+print("Biggest leftover when the answer is put back into the law:", round(float(np.max(np.abs(leftover))), 4))
+
+Part 2 · ✏️ YOUR LAW, if one thing changes over time
+Do these steps in the next cell:
+
+Name what changes, and the unit of time.
+Numbers: give each number a value, and write its unit and where you found it after the #.
+Start: the starting value.
+How long to look.
+The law: change the line marked <- YOUR LAW so it says how fast it changes = ...
+Exact formula: if your law has one (the student guide says so), set HAS_EXACT = True and write it in. If not, leave HAS_EXACT = False.
+The cell below starts with a placeholder law (water draining from a tank through a small hole), so you can see a working example. Replace every line marked <-- with your own.
+
+
+[ ]
+# ✏️ YOUR TURN. Change the lines marked <-- . Keep the notes after # up to date.
+# The placeholder below is water draining from a tank through a small hole. Replace it with your law.
+name      = "water height (cm)"   # <-- what changes, with its unit, e.g. "temperature (°C)"
+time_unit = "minutes"             # <-- your unit of time
+
+a = 0.05                       # <-coooling constant
+b = 12                       # <-- your sec/i;ll go for the cafe temperattre
+
+start = 90.0                  # <-- the starting value
+t_end = 15.0                  # <-- how long to look
+
+def my_rate(t, y):            # how fast it changes, at time t, when the value is y
+    return -a * np.sqrt(np.maximum(y, 0))   # <-- YOUR LAW: how fast it changes = ...
+
+HAS_EXACT = True              # <-- True if your law has an exact formula, otherwise False
+def my_exact(t):
+    return (np.sqrt(start) - a * t / 2) ** 2   # <-- the exact formula, if you have one
+
+print("Your law is loaded. Now run the next cell.")
+Your law is loaded. Now run the next cell.
+
+[ ]
+# Make your answer sheet. Just run this cell.
+t = np.linspace(0, t_end, 200)
+sol = solve_ivp(my_rate, (0, t_end), [start], t_eval=t, rtol=1e-8, atol=1e-10)
+
+plt.figure(figsize=(8, 4))
+if HAS_EXACT:
+    plt.plot(t, my_exact(t), linewidth=6, alpha=0.35, label="exact formula")
+plt.plot(sol.t, sol.y[0], "--", linewidth=2, label="solver")
+plt.xlabel(f"time ({time_unit})"); plt.ylabel(name)
+plt.title("My answer sheet"); plt.legend(); plt.grid(alpha=0.3)
+plt.savefig("my_answer_sheet.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+if HAS_EXACT:
+    print("Biggest difference between formula and solver:", round(float(np.max(np.abs(my_exact(t) - sol.y[0]))), 6))
+    print("If that number is not close to zero, check your law line and your formula.")
+print("Saved as my_answer_sheet.png. To download it: click the folder icon on the left,")
+print("then the three dots next to my_answer_sheet.png, then Download.")
+
+Part 3 · ✏️ YOUR LAW, if two or three things change each other
+Only if this is your law's shape. The template is two connected water tanks: water drains from tank A into tank B, and out of tank B.
+
+Change the names, numbers, starts and the two (or three) law lines. If your law talks about how fast the speed changes, use two things here: the position, and the speed (how fast the position changes).
+
+
+[ ]
+# ✏️ YOUR TURN (only if your law has two or three things that change each other).
+names  = ["tank A (litres)", "tank B (litres)"]   # <-- one name per thing
+k1 = 0.3                     # <-- a number    (unit, source)
+k2 = 0.1                     # <-- a number    (unit, source)
+starts = [10.0, 0.0]         # <-- starting values, one per thing
+t_end3 = 30.0                # <-- how long to look
+time_unit3 = "minutes"       # <-- your unit of time
+
+def my_rates(t, y):
+    A, B = y                 # <-- one short name per thing, in the same order as names
+    dA = -k1 * A             # <-- how fast the first thing changes
+    dB = k1 * A - k2 * B     # <-- how fast the second thing changes
+    return [dA, dB]          # <-- list them all, in the same order
+
+t = np.linspace(0, t_end3, 300)
+sol3 = solve_ivp(my_rates, (0, t_end3), starts, t_eval=t, rtol=1e-8, atol=1e-10)
+plt.figure(figsize=(8, 4))
+for i, n in enumerate(names):
+    plt.plot(sol3.t, sol3.y[i], linewidth=2, label=n)
+plt.xlabel(f"time ({time_unit3})"); plt.title("My answer sheet (solver)"); plt.legend(); plt.grid(alpha=0.3)
+plt.savefig("my_answer_sheet.png", dpi=150, bbox_inches="tight"); plt.show()
+print("Saved as my_answer_sheet.png (download it from the folder icon on the left).")
+Part 4 · ✏️ YOUR LAW, if it changes over time and along a line
+Only if this is your law's shape (along a rod, a string, a river, a beam). The template is a species spreading along a coastline: it spreads out to its neighbours and grows where there is room.
+
+The computer splits the line into many small pieces and works out how fast each piece changes. You change the numbers, the starting values along the line, the law line, and what happens at the two ends. If your law has no time in it at all, or a second slope in time, post in the channel and we will set it up with you.
+
+
+[ ]
+
+Done
+Hand in the Week 7 form on Tutors: your law line, your numbers and where you found them, your starting value, and my_answer_sheet.png.
+
+Colab paid products
+-
+Cancel contracts here
